@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create A New Customer</title>
+</head>
+
+<div class="w3-sidebar w3-bar-block" style="width:25%">
+    <ul style="list-style-type: none; padding: 0;">
+        <li><a href="#">Create a New Customer</a></li>
+        <li><a href="#">List Customers</a></li>   
+    </ul>
+</div>
+
+<div style="margin-left:25%">
+    <body>
+        <h1>Create A New Customer</h1>
+        <form action="" method="post">
+            <table>
+            <tr>
+                <td><label>Name:</label></td>
+                <td><input type="text"> <br></td>
+            </tr>
+            <tr>
+                <td><label>Gender:</label></td>
+                <td>
+                    <input id="gender-female" name="gender" type="radio" value="female" required>
+                    <label for="gender-female">Female</label>
+                    <input id="gender-male" name="gender" type="radio" value="male">
+                    <label for="gender-male">Male</label> <br>
+                </td>
+            </tr>
+            
+            <tr>
+                <td><label>Date of Birth (yyyy-mm-dd):</label></td>
+                <td><input type="text" name="dob"> <br></td>
+            </tr>
+        
+            <tr>
+                <td><button type="button">Cancel</button></td>
+                <td style ='text-align:right;'><button type="submit">Submit</button></td>
+            </tr>
+            </table>
+        </form>
+    </body>
+</div>
