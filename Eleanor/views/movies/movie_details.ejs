@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Movie Details</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css" />
+
+  </head>
+
+  <body>
+    <div class="container py-4">
+      <div class="row g-4">
+        <%- include('../sidebar') %>
+
+        <div class="col">
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+              <h1 class="mb-4">Movie Information</h1>
+
+              <% if (movie.poster) { %>
+                <div class="mb-3">
+                    <img
+                    src="/uploads/<%= movie.poster %>"
+                    alt="Movie Poster"
+                    class="img-fluid rounded shadow"
+                    style="max-width: 500px;"
+                    />
+                </div>
+             <% } %>
+
+              <div class="mb-4">
+                <strong>Title:</strong> <%= movie.title %><br />
+                <strong>Genre:</strong>
+                <%= Array.isArray(movie.genre) ? movie.genre.join(", ") :
+                movie.genre %><br />
+                <strong>Synopsis:</strong> <%= movie.synopsis %><br />
+                <strong>Cast:</strong>
+                <%= Array.isArray(movie.cast) ? movie.cast.join(", ") :
+                movie.cast %><br />
+                <strong>Subtitles:</strong>
+                <%= Array.isArray(movie.subtitles) ? movie.subtitles.join(", ")
+                : movie.subtitles %><br />
+                <strong>Language:</strong>
+                <%= movie.language %><br />
+                <strong>Duration:</strong>
+                <%= movie.duration %> minutes
+              </div>
+
+              <div class="d-flex gap-2">
+                <a
+                  href="/admin/movies/<%= movie._id %>/edit"
+                  class="btn btn-warning"
+                  >Edit</a
+                >
+                <a
+                  href="/admin/movies/<%= movie._id %>/delete"
+                  class="btn btn-danger"
+                  >Delete</a
+                >
+                <a href="/admin/movies" class="btn btn-info">Confirm</a>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

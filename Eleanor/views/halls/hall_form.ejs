@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hall Form</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/theme.css" />
+
+    <style>
+      .seat-btn {
+        width: 48px;
+        height: 48px;
+        margin: 3px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        user-select: none;
+        flex-shrink: 0;
+      }
+      .seat-btn.state-normal { background: #a1262b; color: #f9ecec; }
+      .seat-btn.state-wheelchair { background: #2563eb; color: #f4f1e8; }
+      .seat-btn.state-inactive { background: #2f3443; color: #9098ad; }
+      .seat-row-label {
+        width: 24px;
+        font-weight: 700;
+        font-size: 13px;
+        color: #f5ddb2;
+        flex-shrink: 0;
+        text-align: center;
+      }
+      #seat-grid-wrapper { overflow-x: auto; }
+    </style>
+  </head>
+
+  <body>
+    <div class="container py-4">
+      <div class="row g-4">
+        <%- include('../sidebar') %>
+
+        <div class="col">
+          <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
+              <%
+                const isEdit = typeof hall !== 'undefined' && hall;
+                const formAction = isEdit ? `/admin/halls/${hall._id}/edit` : '/admin/halls/create';
+                const formLabel = isEdit ? 'Edit Hall' : 'Create A New Hall';
+
+                let inUseChecked = "", maintenanceChecked = "";
+                if (isEdit && hall.status === "In Use") inUseChecked = "checked";
+                if (isEdit && hall.status === "Under Maintenance") maintenanceChecked = "checked";
+
+                const initWheelchair = isEdit && hall.wheelchairSeats ? hall.wheelchairSeats : [];
+                const initInactive = isEdit && hall.inactiveSeats ? hall.inactiveSeats : [];
+              %>
+
+              <% if (typeof error !== "undefined") { %>
+                <div class="alert alert-danger"><%= error %></div>
+              <% } %>
+
+              <h1 class="mb-4"><%= formLabel %></h1>
+
+              <form action="<%= formAction %>" method="post" id="hall-form">
+                <div class="mb-3 row">
+                  <label for="name" class="col-sm-4 col-form-label">Hall Name:</label>
+                  <div class="col-sm-8">
+                    <input type="text" class="form-control" id="name" name="name" value="<%= isEdit ? hall.name : '' %>" required />
+                  </div>
+                </div>
+
+                <div class="mb-3 row">
+                  <label for="rows" class="col-sm-4 col-form-label">Rows:</label>
+                  <div class="col-sm-8">
+                    <input type="number" class="form-control" id="rows" name="rows" value="<%= isEdit ? hall.rows : '' %>" min="1" max="26" required />
+                  </div>
+                </div>
+
+                <div class="mb-3 row">
+                  <label for="cols" class="col-sm-4 col-form-label">Columns:</label>
+                  <div class="col-sm-8">
+                    <input type="number" class="form-control" id="cols" name="cols" value="<%= isEdit ? hall.cols : '' %>" min="1" required />
+                  </div>
+                </div>
+
+                <div class="mb-4 row">
+                  <div class="col-sm-4 col-form-label">Status:</div>
+                  <div class="col-sm-8">
+                    <div class="form-check mb-2">
+                      <input type="radio" class="form-check-input" name="status" value="In Use" id="inUse" <%= inUseChecked %> required />
+                      <label for="inUse" class="form-check-label">In Use</label>
+                    </div>
+                    <div class="form-check">
+                      <input type="radio" class="form-check-input" name="status" value="Under Maintenance" id="maintenance" <%= maintenanceChecked %> required />
+                      <label for="maintenance" class="form-check-label">Under Maintenance</label>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mb-4 row">
+                  <div class="col-sm-4 col-form-label">Seat Layout:</div>
+                  <div class="col-sm-8">
+                    <div class="d-flex gap-2 flex-wrap align-items-center mb-2">
+                      <span class="seat-btn state-normal" style="cursor:default;width:auto;padding:0 10px;">Normal</span>
+                      <span class="seat-btn state-wheelchair" style="cursor:default;width:auto;padding:0 10px;">Wheelchair</span>
+                      <span class="seat-btn state-inactive" style="cursor:default;width:auto;padding:0 10px;">Inactive</span>
+                      <span class="text-muted" style="font-size:0.8rem;">Click a seat to cycle its state.</span>
+                    </div>
+
+                    <div class="screen-indicator mb-3">
+                      <span class="screen-label">SCREEN (Front)</span>
+                    </div>
+
+                    <div id="seat-grid-wrapper">
+                      <p class="text-muted" id="grid-placeholder">Enter rows and columns above to generate the seat grid.</p>
+                    </div>
+
+                    <input type="hidden" name="wheelchairSeats" id="input-wheelchair" value="<%= initWheelchair.join(',') %>" />
+                    <input type="hidden" name="inactiveSeats" id="input-inactive" value="<%= initInactive.join(',') %>" />
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-6">
+                    <a href="/admin/halls" class="btn btn-secondary">Cancel</a>
+                  </div>
+                  <div class="col-6 text-end">
+                    <input class="btn btn-primary" type="submit" value="<%= isEdit ? 'Update Hall' : 'Create Hall' %>" />
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+      let wheelchairSeats = "<%= initWheelchair.join(',') %>".split(",").map((s) => s.trim()).filter(Boolean);
+      let inactiveSeats = "<%= initInactive.join(',') %>".split(",").map((s) => s.trim()).filter(Boolean);
+
+      const rowsInput = document.getElementById("rows");
+      const colsInput = document.getElementById("cols");
+      const wrapper = document.getElementById("seat-grid-wrapper");
+      const inputWheelchair = document.getElementById("input-wheelchair");
+      const inputInactive = document.getElementById("input-inactive");
+
+      function getState(code) {
+        if (wheelchairSeats.includes(code)) return "wheelchair";
+        if (inactiveSeats.includes(code)) return "inactive";
+        return "normal";
+      }
+
+      function syncInputs() {
+        inputWheelchair.value = wheelchairSeats.join(",");
+        inputInactive.value = inactiveSeats.join(",");
+      }
+
+      function refreshSeat(code) {
+        const el = wrapper.querySelector('[data-seat-code="' + code + '"]');
+        if (el) el.className = "seat-btn state-" + getState(code);
+      }
+
+      function cycleState(code) {
+        const cur = getState(code);
+        wheelchairSeats = wheelchairSeats.filter((s) => s !== code);
+        inactiveSeats = inactiveSeats.filter((s) => s !== code);
+        if (cur === "normal") wheelchairSeats.push(code);
+        else if (cur === "wheelchair") inactiveSeats.push(code);
+        syncInputs();
+        refreshSeat(code);
+      }
+
+      function buildGrid() {
+        const rows = parseInt(rowsInput.value);
+        const cols = parseInt(colsInput.value);
+
+        if (!rows || !cols || rows < 1 || cols < 1 || rows > 26) {
+          wrapper.innerHTML = '<p class="text-muted">Enter rows and columns above to generate the seat grid.</p>';
+          return;
+        }
+
+        const validCodes = new Set();
+        for (let r = 0; r < rows; r++) {
+          for (let c = 1; c <= cols; c++) {
+            validCodes.add(ALPHA[r] + c);
+          }
+        }
+
+        wheelchairSeats = wheelchairSeats.filter((s) => validCodes.has(s));
+        inactiveSeats = inactiveSeats.filter((s) => validCodes.has(s));
+        syncInputs();
+
+        const frag = document.createDocumentFragment();
+        for (let r = 0; r < rows; r++) {
+          const rowDiv = document.createElement("div");
+          rowDiv.className = "d-flex align-items-center justify-content-center mb-1";
+
+          const lbl = document.createElement("span");
+          lbl.className = "seat-row-label me-1";
+          lbl.textContent = ALPHA[r];
+          rowDiv.appendChild(lbl);
+
+          for (let c = 1; c <= cols; c++) {
+            const code = ALPHA[r] + c;
+            const btn = document.createElement("div");
+            btn.className = "seat-btn state-" + getState(code);
+            btn.setAttribute("data-seat-code", code);
+            btn.textContent = code;
+            btn.addEventListener("click", function () {
+              cycleState(this.getAttribute("data-seat-code"));
+            });
+            rowDiv.appendChild(btn);
+          }
+
+          frag.appendChild(rowDiv);
+        }
+
+        wrapper.innerHTML = "";
+        wrapper.appendChild(frag);
+      }
+
+      rowsInput.addEventListener("change", buildGrid);
+      colsInput.addEventListener("change", buildGrid);
+
+      if (rowsInput.value && colsInput.value) buildGrid();
+    </script>
+  </body>
+</html>

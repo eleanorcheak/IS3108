@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hall Preview</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/theme.css" />
+</head>
+
+<body>
+  <div class="container py-4">
+    <div class="row g-4">
+      <%- include('../sidebar') %>
+
+      <div class="col">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h1 class="mb-4">Hall Preview</h1>
+
+            <div class="mb-4">
+              <strong>Name:</strong> <%= hall.name %><br>
+              <strong>Rows:</strong> <%= hall.rows %><br>
+              <strong>Columns:</strong> <%= hall.cols %><br>
+              <strong>Status:</strong> <%= hall.status %>
+            </div>
+
+            <h3 class="mb-3">Seating Layout</h3>
+
+            <div class="d-flex gap-2 flex-wrap mb-3">
+              <span class="seat">A1</span>
+              <span class="text-muted" style="font-size:0.82rem;align-self:center;">Normal</span>
+              <span class="seat-wheelchair ms-3">A1</span>
+              <span class="text-muted" style="font-size:0.82rem;align-self:center;">Wheelchair</span>
+              <span class="seat-inactive ms-3">A1</span>
+              <span class="text-muted" style="font-size:0.82rem;align-self:center;">Inactive / removed</span>
+            </div>
+
+            <div class="screen-indicator mb-3">
+              <span class="screen-label">SCREEN (Front)</span>
+            </div>
+
+            <div class="mb-4" id="seat-preview">
+              <%
+                const alphabet      = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+                const wheelchairSet = new Set(hall.wheelchairSeats || []);
+                const inactiveSet   = new Set(hall.inactiveSeats   || []);
+
+                for (let r = 0; r < hall.rows; r++) {
+              %>
+                <div class="d-flex align-items-center mb-1">
+                  <span class="row-label me-1"><%= alphabet[r] %></span>
+
+                  <% for (let c = 1; c <= hall.cols; c++) {
+                    const seatCode = alphabet[r] + c;
+                    let cls = "seat";
+                    if (wheelchairSet.has(seatCode))  cls = "seat-wheelchair";
+                    else if (inactiveSet.has(seatCode)) cls = "seat-inactive";
+                  %>
+                    <div class="<%= cls %>"><%= seatCode %></div>
+                  <% } %>
+                </div>
+              <% } %>
+            </div>
+
+            <div class="d-flex gap-2">
+              <a href="/admin/halls/<%= hall._id %>/edit" class="btn btn-warning ">Edit</a>
+              <a href="/admin/halls/<%= hall._id %>/delete" class="btn btn-danger">Delete</a>
+              <a href="/admin/halls" class="btn btn-info">Confirm</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

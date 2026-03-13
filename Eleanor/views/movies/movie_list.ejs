@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Movie List</title>
+
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/theme.css" />
+</head>
+
+<body>
+  <div class="container py-4">
+    <div class="row g-4">
+
+      <%- include('../sidebar') %>
+
+
+      <div class="col-12 col-md-9">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <div class="table-toolbar mb-3">
+              <div>
+                <h1 class="mb-1">Movie Management</h1>
+              </div>
+              <a href="/admin/movies/create" class="btn btn-primary">Create New Movie</a>
+            </div>
+
+            <% if (typeof error !== "undefined") { %>
+              <div class="alert alert-danger">
+                <%= error %>
+              </div>
+            <% } %>
+
+            <div class="table-shell">
+              <div class="table-responsive">
+                <table class="table table-hover align-middle table-cinema mb-0">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Genre</th>
+                      <th>Subtitles</th>
+                      <th>Language</th>
+                      <th>Duration</th>
+                      <th class="text-end">Actions</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    <% movies.forEach(({ _id, title, genre, subtitles, language, duration }) => { %>
+                      <tr>
+                        <td>
+                          <span class="cell-title"><%= title %></span>
+                        </td>
+
+                        <td class="cell-tags">
+                          <%
+                            const genreList = Array.isArray(genre) ? genre : [genre];
+                            genreList.forEach(g => {
+                          %>
+                            <span class="badge bg-secondary me-1 mb-1"><%= g %></span>
+                          <% }) %>
+                        </td>
+
+                        <td class="cell-tags">
+                          <%
+                            const subtitleList = Array.isArray(subtitles) ? subtitles : [subtitles];
+                            subtitleList.forEach(sub => {
+                          %>
+                            <span class="badge bg-light text-dark border me-1 mb-1"><%= sub %></span>
+                          <% }) %>
+                        </td>
+
+                        <td><%= language %></td>
+                        <td><%= duration %> mins</td>
+
+                        <td>
+                          <div class="table-actions justify-content-end">
+                            <a href="/admin/movies/<%= _id %>" class="btn btn-info btn-sm">Details</a>
+                            <a href="/admin/movies/<%= _id %>/edit" class="btn btn-warning btn-sm">Edit</a>
+                            <a href="/admin/movies/<%= _id %>/delete" class="btn btn-danger btn-sm">Delete</a>
+                          </div>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
